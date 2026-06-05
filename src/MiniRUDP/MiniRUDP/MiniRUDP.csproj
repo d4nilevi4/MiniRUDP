@@ -6,4 +6,8 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\MiniRUDP.Core\MiniRUDP.Core.csproj" />
+    </ItemGroup>
+
 </Project>
