@@ -1,3 +1,5 @@
+using MiniRUDP.Core;
+
 namespace MiniRUDP;
 
 public static class PacketTypeSegment

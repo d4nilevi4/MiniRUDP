@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace MiniRUDP;
+namespace MiniRUDP.Core;
 
 public sealed class UdpSocket : IDisposable
 {

@@ -1,4 +1,4 @@
-namespace MiniRUDP;
+namespace MiniRUDP.Core;
 
 public static class BitMathHelper
 {
