@@ -2,25 +2,24 @@ using MiniRUDP.Core;
 
 namespace MiniRUDP;
 
-public static class PacketTypeSegment
+public struct PacketTypeSegment : IPacketSegment
 {
     public const int Size = 8;
 
-    public static int Write(Span<byte> buffer, int bitOffset, uint packetType)
+    public uint PacketType;
+
+    public PacketTypeSegment(uint packetType)
     {
-        BitMathHelper.WriteBits(buffer, bitOffset, packetType, Size);
-        return Size;
+        PacketType = packetType;
     }
 
-    public static bool TryRead(ReadOnlySpan<byte> buffer, ref int bitOffset, out uint packetType)
+    public void Write(ref BitWriter writer)
     {
-        packetType = unchecked((uint)-1);
+        writer.WriteBits(PacketType, Size);
+    }
 
-        if (!BitMathHelper.TryReadBits(buffer, bitOffset, Size, out uint value))
-            return false;
-
-        packetType = value;
-        bitOffset += Size;
-        return true;
+    public bool TryRead(ref BitReader reader)
+    {
+        return reader.TryReadBits(Size, out PacketType);
     }
 }

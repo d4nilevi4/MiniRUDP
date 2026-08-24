@@ -1,14 +1,38 @@
+using MiniRUDP.Core;
+
 namespace MiniRUDP;
 
-public static class ReliabilitySegment
+public struct ReliabilitySegment : IPacketSegment
 {
-    public static int Write(Span<byte> buffer, int bitOffset)
+    public const int SequenceBits = 16;
+    public const int AckBits = 16;
+    public const int AckBitfieldBits = 32;
+
+    public ushort Sequence;
+    public ushort Ack;
+    public uint AckBitfield;
+
+    public void Write(ref BitWriter writer)
     {
-        throw new NotImplementedException();
+        writer.WriteBits(Sequence, SequenceBits);
+        writer.WriteBits(Ack, AckBits);
+        writer.WriteBits(AckBitfield, AckBitfieldBits);
     }
 
-    public static bool TryRead(ReadOnlySpan<byte> buffer, ref int bitOffset)
+    public bool TryRead(ref BitReader reader)
     {
-        throw new NotImplementedException();
+        if (!reader.TryReadBits(SequenceBits, out uint sequence))
+            return false;
+
+        if (!reader.TryReadBits(AckBits, out uint ack))
+            return false;
+
+        if (!reader.TryReadBits(AckBitfieldBits, out uint ackBitfield))
+            return false;
+
+        Sequence = (ushort)sequence;
+        Ack = (ushort)ack;
+        AckBitfield = ackBitfield;
+        return true;
     }
 }

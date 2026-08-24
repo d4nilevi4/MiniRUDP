@@ -1,14 +1,34 @@
+using MiniRUDP.Core;
+
 namespace MiniRUDP;
 
-public static class ConnectionKeySegment
+public struct ConnectionKeySegment : IPacketSegment
 {
-    public static int Write(Span<byte> buffer, int bitOffset, ConnectionKey connectionKey)
+    public const int KeySizeBytes = 8;
+
+    public ConnectionKey Key;
+
+    public ConnectionKeySegment(ConnectionKey key)
     {
-        throw new NotImplementedException();
+        Key = key;
     }
 
-    public static bool TryRead(ReadOnlySpan<byte> buffer, ref int bitOffset, out ConnectionKey connectionKey)
+    public void Write(ref BitWriter writer)
     {
-        throw new NotImplementedException();
+        if (Key.Key.Length != KeySizeBytes)
+            throw new ArgumentException($"Connection key must be {KeySizeBytes} bytes.", nameof(Key));
+
+        writer.WriteBytes(Key.Key);
+    }
+
+    public bool TryRead(ref BitReader reader)
+    {
+        Span<byte> buffer = stackalloc byte[KeySizeBytes];
+
+        if (!reader.TryReadBytes(buffer))
+            return false;
+
+        Key = new ConnectionKey(buffer.ToArray());
+        return true;
     }
 }

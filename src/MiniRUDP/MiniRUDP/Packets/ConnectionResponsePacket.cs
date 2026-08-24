@@ -2,31 +2,29 @@ using MiniRUDP.Core;
 
 namespace MiniRUDP;
 
-public sealed class ConnectionResponsePacket : IPacket
+public struct ConnectionResponsePacket : IPacket
 {
-    private readonly ConnectionKey _connectionKey;
+    private Packet<PacketTypeSegment> _inner;
 
-    public int PacketTypeId => (int)PacketType.ConnectionResponse;
+    public int PacketTypeId => _inner.PacketTypeId;
+
+    public ConnectionResponsePacket()
+    {
+        _inner = new Packet<PacketTypeSegment>(
+            (int)PacketType.ConnectionResponse,
+            new PacketTypeSegment((uint)PacketType.ConnectionResponse));
+    }
 
     public int Write(Span<byte> buffer)
     {
-        int bitOffset = 0;
-
-        bitOffset += PacketTypeSegment.Write(buffer, bitOffset, (uint)PacketTypeId);
-
-        return bitOffset;
+        return _inner.Write(buffer);
     }
 
     public bool TryRead(ReadOnlySpan<byte> buffer)
     {
-        int bitOffset = 0;
-
-        if (!PacketTypeSegment.TryRead(buffer, ref bitOffset, out uint packetType))
+        if (!_inner.TryRead(buffer))
             return false;
 
-        if (packetType != (uint)PacketTypeId)
-            return false;
-
-        return true;
+        return _inner.A.PacketType == (uint)PacketType.ConnectionResponse;
     }
 }
