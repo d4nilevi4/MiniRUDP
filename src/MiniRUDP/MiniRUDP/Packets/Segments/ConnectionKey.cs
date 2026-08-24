@@ -16,7 +16,7 @@ public class ConnectionKey : IEquatable<ConnectionKey>
     {
         if (other is null) return false;
         if (ReferenceEquals(this, other)) return true;
-        return _key.Equals(other._key);
+        return _key.AsSpan().SequenceEqual(other._key);
     }
 
     public override bool Equals(object? obj)
@@ -29,6 +29,8 @@ public class ConnectionKey : IEquatable<ConnectionKey>
 
     public override int GetHashCode()
     {
-        return _key.GetHashCode();
+        var hash = new HashCode();
+        hash.AddBytes(_key);
+        return hash.ToHashCode();
     }
 }

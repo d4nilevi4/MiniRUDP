@@ -2,44 +2,38 @@ using MiniRUDP.Core;
 
 namespace MiniRUDP;
 
-public sealed class ConnectionRequestPacket : IPacket
+public struct ConnectionRequestPacket : IPacket
 {
-    private readonly ConnectionKey _connectionKey;
-    
-    public int PacketTypeId { get; }
+    private Packet<PacketTypeSegment, ConnectionKeySegment, ReliabilitySegment> _inner;
+    private readonly ConnectionKey _expectedKey;
+
+    public int PacketTypeId => _inner.PacketTypeId;
+    public ConnectionKey ConnectionKey => _inner.B.Key;
+    public ReliabilitySegment Reliability => _inner.C;
 
     public ConnectionRequestPacket(ConnectionKey connectionKey)
     {
-        _connectionKey = connectionKey;
+        _expectedKey = connectionKey;
+        _inner = new Packet<PacketTypeSegment, ConnectionKeySegment, ReliabilitySegment>(
+            (int)PacketType.ConnectionRequest,
+            new PacketTypeSegment((uint)PacketType.ConnectionRequest),
+            new ConnectionKeySegment(connectionKey),
+            new ReliabilitySegment());
     }
 
     public int Write(Span<byte> buffer)
     {
-        int bitOffset = 0;
-
-        bitOffset += PacketTypeSegment.Write(buffer, bitOffset, (uint)PacketTypeId);
-        bitOffset += ConnectionKeySegment.Write(buffer, bitOffset, _connectionKey);
-        bitOffset += ReliabilitySegment.Write(buffer, bitOffset);
-
-        return bitOffset;
+        return _inner.Write(buffer);
     }
 
     public bool TryRead(ReadOnlySpan<byte> buffer)
     {
-        int bitOffset = 0;
-
-        if (!PacketTypeSegment.TryRead(buffer, ref bitOffset, out uint packetType))
+        if (!_inner.TryRead(buffer))
             return false;
 
-        if (packetType != (uint)PacketTypeId)
-            return false;
-        
-        if(!ConnectionKeySegment.TryRead(buffer, ref bitOffset, out ConnectionKey connectionKey))
+        if (_inner.A.PacketType != (uint)PacketType.ConnectionRequest)
             return false;
 
-        if (!connectionKey.Equals(_connectionKey))
-            return false;
-
-        return true;
+        return _inner.B.Key.Equals(_expectedKey);
     }
 }
